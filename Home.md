@@ -108,7 +108,7 @@ mBle.readRssi(mBle.getConnetedDevices().get(0), new BleReadRssiCallback<BleDevic
                     }
                 });
 ```
-#### 5.写入数据
+#### 6.写入数据
 ```
 boolean result = mBle.write(device, changeLevelInner(), new BleWriteCallback<BleDevice>() {
             @Override
@@ -120,7 +120,29 @@ boolean result = mBle.write(device, changeLevelInner(), new BleWriteCallback<Ble
             Log.e(TAG, "changeLevelInner: " + "发送数据失败!");
         }
 ```
-#### 6.OTA升级
+#### 7.写入大数据量的包(文件、图片等)
+```
+    try {
+        //获取整个文件的总字节
+        byte[]data = toByteArray(getAssets().open("WhiteChristmas.bin"));
+        //发送大数据量的包
+        mBle.writeEntity(mBle.getConnetedDevices().get(0), data, 20, 50, new BleWriteEntityCallback<BleDevice>() {
+            @Override
+            public void onWriteSuccess() {
+                L.e("writeEntity", "onWriteSuccess");
+            }
+
+            @Override
+            public void onWriteFailed() {
+                L.e("writeEntity", "onWriteFailed");
+            }
+        });
+    } catch (IOException e) {
+        e.printStackTrace();
+    }
+
+```
+#### 8.OTA升级
 ```
 //找到你需要升级文件的路径(一般情况都是保存再服务器上，一旦有更新会自动提示，然后APP下载并保存到本地，生成对应的file对象)
 File file = new File(...);
