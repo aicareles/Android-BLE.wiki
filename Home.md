@@ -7,7 +7,7 @@
 compile 'cn.com.superLei:blelibrary:latestVersion'
 ```
 
-#### 1.初始化蓝牙(判断设备是否支持BLE，蓝牙是否打开以及6.0动态授权蓝牙权限等)<br>
+#### 1.初始化蓝牙库,建议放到Application中<br>
 
 ```
 private void initBle() {
@@ -49,7 +49,7 @@ private void initBle() {
 ```
 ble.startScan(scanCallback);
 ```
-### 扫描回调
+### 扫描回调（注意: 操作蓝牙相关接口时记得动态授予蓝牙相关权限，以及检查蓝牙是否打开）
 ```
 BleScanCallback<BleDevice> scanCallback = new BleScanCallback<BleDevice>() {
         @Override
@@ -91,7 +91,7 @@ ble.disconnectAll();
 ```
 #### 连接回调
 ```
- private BleConnCallback<BleDevice> connectCallback = new BleConnCallback<BleDevice>() {
+private BleConnCallback<BleDevice> connectCallback = new BleConnCallback<BleDevice>() {
         @Override
         public void onConnectionChanged(BleDevice device) {
             
@@ -130,7 +130,7 @@ ble.disconnectAll();
 ```
 #### 4.设置通知
 ```
-     ble.enableNotify(device, true, new BleNotiftCallback<BleDevice>() {
+ble.enableNotify(device, true, new BleNotiftCallback<BleDevice>() {
                 @Override
                 public void onChanged(BleDevice device, BluetoothGattCharacteristic characteristic) {
                     UUID uuid = characteristic.getUuid();
@@ -147,7 +147,7 @@ ble.disconnectAll();
 ```
 #### 5.读取数据
 ```
-     ble.read(device, new BleReadCallback<BleRssiDevice>() {
+ble.read(device, new BleReadCallback<BleRssiDevice>() {
             @Override
             public void onReadSuccess(BleRssiDevice dedvice, BluetoothGattCharacteristic characteristic) {
                 super.onReadSuccess(dedvice, characteristic);
@@ -161,67 +161,65 @@ ble.disconnectAll();
 ```
 #### 6.写入数据
 ```
-    //写入一条数据
-    ble.write(device, data, new BleWriteCallback<BleRssiDevice>() {
-            @Override
-            public void onWriteSuccess(BleRssiDevice device, BluetoothGattCharacteristic characteristic) {
-                
-            }
+//写入一条数据
+ble.write(device, data, new BleWriteCallback<BleRssiDevice>() {
+    @Override
+    public void onWriteSuccess(BleRssiDevice device, BluetoothGattCharacteristic characteristic) {
 
-            @Override
-            public void onWiteFailed(BleRssiDevice device, int failedCode) {
-                super.onWiteFailed(device, failedCode);
-            }
-        });
-     //写入大数据量的包(文件、图片等)
-      byte[]data = toByteArray(getAssets().open("WhiteChristmas.bin"));
-        //发送大数据量的包
-        mBle.writeEntity(mBle.getConnetedDevices().get(0), data, 20, 50, new BleWriteEntityCallback<BleDevice>() {
-            @Override
-            public void onWriteSuccess() {
-                
-            }
+    }
 
-            @Override
-            public void onWriteFailed() {
-               
-            }
+    @Override
+    public void onWiteFailed(BleRssiDevice device, int failedCode) {
+        super.onWiteFailed(device, failedCode);
+    }
+});
+//写入大数据量的包(文件、图片等)
+byte[]data = toByteArray(getAssets().open("WhiteChristmas.bin"));
+//发送大数据量的包
+mBle.writeEntity(mBle.getConnetedDevices().get(0), data, 20, 50, new BleWriteEntityCallback<BleDevice>() {
+    @Override
+    public void onWriteSuccess() {
 
-            override void onWriteProgress(double progress) {
+    }
 
-            }
+    @Override
+    public void onWriteFailed() {
 
-            override void onWriteCancel() {
-                
-            }
-        });
-       //写入数据到队列中（默认间隔为50ms）
-       ble.writeQueue(RequestTask.newWriteTask(adress, data));
-       //写入数据到队列中（自定义间隔）
-       ble.writeQueueDelay(delay, RequestTask.newWriteTask(adress, data));
+    }
 
-       //自定义写入特征值
-       ble.writeByUuid(device, data, serviceUuid, charUuid, new BleWriteCallback<BleRssiDevice>() {
-            @Override
-            public void onWriteSuccess(BleRssiDevice device, BluetoothGattCharacteristic characteristic) {
-                
-            }
+    override void onWriteProgress(double progress) {
 
-            @Override
-            public void onWiteFailed(BleRssiDevice device, int failedCode) {
-                super.onWiteFailed(device, failedCode);
-            }
-        });
+    }
 
+    override void onWriteCancel() {
+
+    }
+});
+//写入数据到队列中（默认间隔为50ms）
+ble.writeQueue(RequestTask.newWriteTask(adress, data));
+//写入数据到队列中（自定义间隔）
+ble.writeQueueDelay(delay, RequestTask.newWriteTask(adress, data));
+
+//自定义写入特征值
+ble.writeByUuid(device, data, serviceUuid, charUuid, new BleWriteCallback<BleRssiDevice>() {
+    @Override
+    public void onWriteSuccess(BleRssiDevice device, BluetoothGattCharacteristic characteristic) {
+
+    }
+
+    @Override
+    public void onWiteFailed(BleRssiDevice device, int failedCode) {
+        super.onWiteFailed(device, failedCode);
+    }
+});    
 ```
 #### 7. 取消监听
 ```
-         ble.cancelCallback(connectCallback);
-        或ble.cancelCallback(scanCallback);
-
+ble.cancelCallback(connectCallback);
+或ble.cancelCallback(scanCallback); 
 ```
 #### 8. 释放资源
 ```
-        ble.released();
-
+ ble.released();
 ```
+#### 9.更多详细接口请移至查看
