@@ -1,3 +1,170 @@
+[![Version](https://img.shields.io/badge/BleLib-v3.0.5-blue.svg)](https://bintray.com/superliu/maven/BleLib/3.0.5)
+```
+1.添加自定义BleDevice接口（实现BleDeviceFactory接口）
+public class BleRssiDevice extends BleDevice{
+    //添加自定义属性值
+    private int deviceType;
+    private int rssi;
+    ...
+}
+必须在初始化时设置:
+Ble.options().setFactory(new BleFactory() {//实现自定义BleDevice时必须设置
+    @Override
+    public BleRssiDevice create(String address, String name) {
+        return new BleRssiDevice(address, name);//自定义BleDevice的子类
+    }
+})
+
+2.添加实现所有回调接口的Callback（可用于OTA升级等，完全解耦项目）
+public class MyBleWrapperCallback extends BleWrapperCallback<BleDevice> {
+    ...
+}
+
+Ble.options().setBleWrapperCallback(new MyBleWrapperCallback())
+```
+[![Version](https://img.shields.io/badge/BleLib-v3.0.0-blue.svg)](https://bintray.com/superliu/maven/BleLib/3.0.0)
+```
+1.添加写入队列(异步,可自定义队列每个任务延迟时间)
+    @CheckConnect //检查是否连接
+    private void writeQueue() {
+        String address = ble.getConnetedDevices().get(0).getBleAddress();
+        for (int i = 0; i < 30; i++) {
+            //ble.writeQueueDelay(50, RequestTask.newWriteTask(address, "hello android".getBytes()));
+            ble.writeQueue(RequestTask.newWriteTask(address, "hello android".getBytes()));
+        }
+    }
+2.同时连接多个
+    ble.connects(adapter.getDevices(), connectCallback);
+3.取消连接多个设备(取消正在连接/已加入队列中还未连接的设备)
+    ble.cancelConnecttings(adapter.getDevices());
+4.更新部分:
+    BleConnectCallback<BleDevice> connectCallback = new BleConnectCallback<BleDevice>() {
+        @Override
+        public void onReady(BleDevice device) {
+            super.onReady(device);
+            /*连接成功后，在次回调中设置通知,否则收不到设备的数据*/
+            ble.startNotify(device, bleNotiftCallback);
+        }
+    };
+```
+[![Version](https://img.shields.io/badge/BleLib-v2.6.1-blue.svg)](https://bintray.com/superliu/maven/BleLib/2.6.1)
+```
+添加自动分包发送接口(无需添加延迟，自动根据系统底层返回结果处理)
+    EntityData entityData = new EntityData.Builder()
+                .setLastPackComplete(true)//最后一包是否自动补零,默认false
+                .setAutoWriteMode(autoWriteMode)//是否设置自动模式发送,默认false
+                .setAddress(device.getBleAddress())
+                .setData(data)//大数据文件的字节数组
+                .setPackLength(20)//每包发送字节数
+                .setDelay(50L)//自动模式下无需设置delay
+                .build();
+    mBle.writeEntity(entityData, new BleWriteEntityCallback<BleDevice>() {
+         @Override
+         public void onWriteSuccess() {
+              ...
+         }
+
+         @Override
+         public void onWriteFailed() {
+              ...
+         }
+    });
+
+```
+[![Version](https://img.shields.io/badge/BleLib-v2.6.0-blue.svg)](https://bintray.com/superliu/maven/BleLib/2.6.0)
+```
+优化频繁收到通知数据，偶尔丢包的问题
+```
+[![Version](https://img.shields.io/badge/BleLib-v2.5.4-blue.svg)](https://bintray.com/superliu/maven/BleLib/2.5.4)
+```
+1、添加过滤扫描设备接口
+    mBle = Ble.options()
+                 .setLogBleExceptions(true)
+                 .setThrowBleException(true)
+                 .setAutoConnect(true)
+                 .setFilterScan(true)//设置是否过滤扫描到的设备
+                 .setConnectFailedRetryCount(3)
+                 .setConnectTimeout(10 * 1000)
+                 .setScanPeriod(12 * 1000)
+                 .setUuidService(UUID.fromString("0000fee9-0000-1000-8000-00805f9b34fb"))
+                 .setUuidWriteCha(UUID.fromString("d44bc439-abfd-45a2-b575-925416129600"))
+                 .create(getApplicationContext());
+ 2、优化自动重连接口
+ 3、添加Android5.0发送广播的接口
+    byte[] payload = new byte[16];
+    payload[0] = 0x01;
+    mBle.startAdvertising(payload);
+ 4、收到广播包并解析后的数据
+    BleScanCallback<BleDevice> scanCallback = new BleScanCallback<BleDevice>() {
+            @Override
+            public void onLeScan(final BleDevice device, int rssi, byte[] scanRecord) {
+                Log.e(TAG, "onLeScan: "+device.getBleAddress());
+                synchronized (mBle.getLocker()) {
+                    mLeDeviceListAdapter.addDevice(device);
+                    mLeDeviceListAdapter.notifyDataSetChanged();
+                }
+            }
+
+            //收到广播包并解析后的数据
+            @Override
+            public void onParsedData(BleDevice device, ScanRecord scanRecord) {
+                super.onParsedData(device, scanRecord);
+                byte[] data = scanRecord.getManufacturerSpecificData(65535);//参数为厂商id
+                if (data != null){
+                    Log.e(TAG, "onParsedData: "+ ByteUtils.BinaryToHexString(data));
+                }
+            }
+        };
+
+
+```
+
+[![Version](https://img.shields.io/badge/BleLib-v2.5.3-blue.svg)](https://bintray.com/superliu/maven/BleLib/2.5.3)
+```
+1、添加发送大数据量的进度回调
+    private void sendEntityData() throws IOException {
+            byte[] data = ByteUtils.toByteArray(getAssets().open("WhiteChristmas.bin"));
+            Log.e(TAG, "sendEntityData: "+data.length);
+            mBle.writeEntity(mBle.getConnetedDevices().get(0), data, 20, 50, new BleWriteEntityCallback<BleDevice>() {
+                @Override
+                public void onWriteSuccess() {
+                    L.e("writeEntity", "onWriteSuccess");
+                }
+
+                @Override
+                public void onWriteFailed() {
+                    L.e("writeEntity", "onWriteFailed");
+                }
+
+                @Override
+                public void onWriteProgress(double progress) {
+                    Log.e("writeEntity", "当前发送进度: "+progress);
+                }
+
+                @Override
+                public void onWriteCancel() {
+                    Log.e(TAG, "onWriteCancel: ");
+                }
+            });
+        }
+2、修复持续接收通知回调过快导致数据重复的问题
+3、修复多设备连接，同时断开所有设备，回调次数不完整的问题
+```
+[![Version](https://img.shields.io/badge/BleLib-v2.5.2%20beta-blue.svg)](https://bintray.com/superliu/maven/BleLib/2.5.2-beta)
+```
+1、添加自动连接的接口(使用新的初始化写法)
+    mBle = Ble.options()
+                 .setLogBleEnable(true)
+                 .setThrowBleException(true)
+                 .setAutoConnect(true)//自动重连
+                 .setConnectFailedRetryCount(3)
+                 .setConnectTimeout(10 * 1000)
+                 .setScanPeriod(12 * 1000)
+                 .setUuidService(UUID.fromString("0000fee9-0000-1000-8000-00805f9b34fb"))
+                 .setUuidWriteCha(UUID.fromString("d44bc439-abfd-45a2-b575-925416129600"))
+                 .create(getApplicationContext());
+2、优化断开连接后，自动移除通知监听的问题
+```
 [![Version](https://img.shields.io/badge/BleLib-v2.5.0-blue.svg)](https://bintray.com/superliu/maven/BleLib/2.5.0)
 ```
 1、添加了发送大数据包（如：文件等）的接口
