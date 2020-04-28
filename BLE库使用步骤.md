@@ -4,7 +4,7 @@
 [![License](https://img.shields.io/badge/license-Apache%202-green.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 [![Download](https://api.bintray.com/packages/superliu/maven/BleLib/images/download.svg)](https://bintray.com/superliu/maven/BleLib/_latestVersion)
 ```groovy
-compile 'cn.com.superLei:blelibrary:latestVersion'
+implementation 'cn.com.superLei:blelibrary:latestVersion'
 ```
 
 #### 1.初始化蓝牙库,建议放到Application中<br>
