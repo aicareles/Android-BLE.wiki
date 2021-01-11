@@ -1,3 +1,18 @@
+[![Version](https://img.shields.io/badge/BleLib-v3.2.0-blue.svg)](https://bintray.com/superliu/maven/BleLib/3.2.0)
+```
+1.支持多设备同时写入队列接口
+RequestTask requestTask = new RequestTask.Builder()
+                    .devices(connectedDevices.toArray(new BleDevice[]{}))
+                    .data("hello android".getBytes())
+                    .delay(500)
+                    .build();
+ble.writeQueue(requestTask);
+
+2.支持连接异常重试接口
+Ble.options().setConnectFailedRetryCount(3)//连接异常时（如蓝牙协议栈错误）
+
+```
+
 [![Version](https://img.shields.io/badge/BleLib-v3.0.5-blue.svg)](https://bintray.com/superliu/maven/BleLib/3.0.5)
 ```
 1.添加自定义BleDevice接口（实现BleDeviceFactory接口）
